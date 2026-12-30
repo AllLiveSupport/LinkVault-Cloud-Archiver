@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archive Downloader</title>
+    <link rel="stylesheet" href="popup.css">
+
+    <!-- Scripts -->
+    <script src="globals.js"></script>
+    <script src="cloud-export.js"></script>
+    <script src="popup-dom.js"></script>
+    <script src="download.js"></script>
+    <script src="popup.js"></script>
+</head>
+
+<body>
+
+    <!-- Top Bar / Header -->
+    <header class="app-header">
+        <div class="logo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Archive<strong>Downloader</strong></span>
+        </div>
+        <div class="header-actions">
+            <button id="importTxtBtn" class="scans-pill" title="Import URL list (.txt files or folder)">📄 TXT</button>
+            <button id="scansMenuBtn" class="scans-pill" hidden title="Switch or manage background scans">
+                <span id="scansActiveDot" class="scans-dot" hidden></span>
+                <span id="scansMenuLabel">Scans (0)</span>
+            </button>
+            <button id="openTabBtn" class="icon-btn" title="Open in Full Tab">⛶</button>
+            <button id="settingsBtn" class="icon-btn" title="Settings (Google Drive & Downloads)">⚙️</button>
+            <button id="themeToggle" class="icon-btn" title="Toggle Theme">🌙</button>
+            <button id="closeBtn" class="icon-btn" title="Close">✕</button>
+        </div>
+    </header>
+
+    <!-- Background Scans Switcher Dropdown -->
+    <div id="scansDropdown" class="scans-dropdown" hidden>
+        <div class="scans-dropdown-header">
+            <span>Background &amp; Recent Scans</span>
+            <button id="closeScansDropdownBtn" class="text-btn">Close</button>
+        </div>
+        <div id="scansDropdownList" class="scans-dropdown-list custom-scrollbar"></div>
+    </div>
+
+    <!-- Inline Toast Banner -->
+    <div id="toastBanner" class="toast-banner" hidden></div>
+
+    <!-- Main Content Area -->
+    <main id="searchView">
+
+        <!-- Current Scan Context Bar -->
+        <div id="scanTargetBar" class="scan-target-bar" hidden>
+            <span id="scanTargetText" class="scan-target-text"></span>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div id="statusText" class="status-text">Ready to scan</div>
+            <div class="scan-controls">
+                <button id="stopScanBtn" class="btn btn-sm btn-secondary">Stop Scan</button>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar-bg">
+                <div id="progressBar" class="progress-bar-fill"></div>
+            </div>
+            <div class="progress-labels">
+                <span id="progressCount">0 found</span>
+                <span id="progressTotal"></span>
+            </div>
+        </div>
+
+        <!-- Format Filters (Chips) -->
+        <div class="filters-section">
+            <div id="categoryGroup" class="filter-group" hidden>
+                <span class="section-label">Smart Categories</span>
+                <div id="categoryList" class="chips-container category-chips custom-scrollbar">
+                    <!-- Category pills injected here -->
+                </div>
+            </div>
+            <div class="filter-group">
+                <span class="section-label">Formats</span>
+                <div id="extList" class="chips-container custom-scrollbar">
+                    <!-- Chips injected here -->
+                    <div class="chip skeleton"></div>
+                    <div class="chip skeleton"></div>
+                    <div class="chip skeleton"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Item List -->
+        <div class="list-section">
+            <div class="list-header">
+                <span id="listTitle">Files</span>
+                <div class="list-actions">
+                    <button id="selectAllBtn" class="text-btn">All</button>
+                    <button id="selectNoneBtn" class="text-btn">None</button>
+                </div>
+            </div>
+
+            <!-- Instant Search Filter -->
+            <div class="list-search-wrapper">
+                <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="filterInput" class="filter-input" placeholder="Filter files by title or name..." autocomplete="off">
+                <button id="clearFilterBtn" class="clear-filter-btn" hidden title="Clear filter">✕</button>
+            </div>
+
+            <div id="downloadsListWrapper" class="items-list custom-scrollbar">
+                <!-- Virtual scrolled items rendered here -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Download View Overlay -->
+    <main id="downloadsView" class="view-overlay" hidden>
+        <div class="view-header">
+            <h2 id="downloadViewTitle">Downloading...</h2>
+            <button id="newSearchBtn" class="btn btn-sm btn-outline">Back</button>
+        </div>
+
+        <!-- Download Control Actions (Pause/Resume/Cancel All) -->
+        <div class="download-control-actions">
+            <button id="pauseResumeAllBtn" class="btn btn-sm btn-secondary">⏸ Pause All</button>
+            <button id="cancelAllBtn" class="btn btn-sm btn-secondary btn-danger-text">✕ Cancel All</button>
+        </div>
+
+        <!-- Inline Confirm Bar (replaces browser confirm()) -->
+        <div id="confirmCancelBar" class="confirm-bar" hidden>
+            <span>Cancel all active and pending downloads?</span>
+            <div class="confirm-bar-actions">
+                <button id="confirmCancelYesBtn" class="btn btn-sm btn-danger">Yes, Cancel</button>
+                <button id="confirmCancelNoBtn" class="btn btn-sm btn-secondary">Keep Going</button>
+            </div>
+        </div>
+
+        <!-- Error Actions (Hidden by default) -->
+        <div id="errorActions" class="error-actions" hidden>
+            <button id="retryFailedBtn" class="btn btn-sm btn-primary">Retry Failed</button>
+            <button id="exportErrorsBtn" class="btn btn-sm btn-danger">Export Errors (TXT)</button>
+        </div>
+
+        <div id="downloadProgressList" class="items-list custom-scrollbar">
+            <!-- Download items injected here -->
+        </div>
+        <div id="downloadCompleted" class="completion-banner" hidden>
+            <span>✨ All downloads completed!</span>
+        </div>
+    </main>
+
+    <!-- Settings View Overlay -->
+    <main id="settingsView" class="view-overlay settings-overlay" hidden>
+        <div class="view-header">
+            <h2>⚙️ Settings &amp; Google Drive</h2>
+            <button id="closeSettingsBtn" class="btn btn-sm btn-outline">Back</button>
+        </div>
+
+        <div class="settings-scroll custom-scrollbar">
+            <!-- Drive Transfer Mode Selector -->
+            <div class="settings-card">
+                <div class="settings-card-title">Google Drive Transfer Mode</div>
+                <p class="settings-hint">Choose what clicking <strong>☁️ Drive</strong> does by default (you can also switch anytime from the <strong>▾</strong> menu).</p>
+                <div class="mode-cards">
+                    <label class="mode-option">
+                        <input type="radio" name="driveMode" value="cloud" id="modeCloudRadio">
+                        <div class="mode-option-body">
+                            <div class="mode-option-title">🚀 Cloud Export (Colab / rclone)</div>
+                            <div class="mode-option-desc">Recommended. Exports a single-click Colab Notebook or rclone script — zero local bandwidth used.</div>
+                        </div>
+                    </label>
+                    <label class="mode-option">
+                        <input type="radio" name="driveMode" value="api" id="modeApiRadio">
+                        <div class="mode-option-body">
+                            <div class="mode-option-title">☁️ Direct Browser Stream (OAuth)</div>
+                            <div class="mode-option-desc">Streams chunks directly from browser RAM into Google Drive.</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Cloud Export Config (Clean & Minimal) -->
+            <div class="settings-card" id="cloudSettingsCard">
+                <div class="settings-card-title">Cloud Export (Colab / rclone)</div>
+                <div class="settings-grid-2">
+                    <div class="form-row">
+                        <label class="form-label" for="settingCloudFormat">Export Format</label>
+                        <select id="settingCloudFormat" class="filter-input settings-input">
+                            <option value="colab">Google Colab (.ipynb)</option>
+                            <option value="rclone">rclone — Linux/macOS (.sh)</option>
+                            <option value="rclone_ps1">rclone — Windows (.ps1)</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="settingCloudSpeed">Transfer Speed</label>
+                        <select id="settingCloudSpeed" class="filter-input settings-input">
+                            <option value="safe">Safe — Zero 429 (4 workers)</option>
+                            <option value="fast">Fast (6 workers)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label class="form-label" for="settingRcloneRemote">rclone Remote Name</label>
+                    <input type="text" id="settingRcloneRemote" class="filter-input settings-input" placeholder="gdrive">
+                </div>
+            </div>
+
+            <!-- Direct Google Drive API Config (Shown when Direct API mode is selected) -->
+            <div class="settings-card" id="apiSettingsCard" hidden>
+                <div class="settings-card-header-row">
+                    <div class="settings-card-title">Method 1: Direct Google Drive API</div>
+                    <span id="driveAuthBadge" class="auth-badge disconnected">Not connected</span>
+                </div>
+
+                <div class="form-row">
+                    <label class="form-label" for="settingClientId">Google OAuth Client ID</label>
+                    <input type="text" id="settingClientId" class="filter-input settings-input" placeholder="123456789-xxxx.apps.googleusercontent.com" autocomplete="off">
+                </div>
+
+                <div class="drive-auth-actions">
+                    <button id="driveConnectBtn" class="btn btn-sm btn-primary">Connect Google Drive</button>
+                    <button id="driveDisconnectBtn" class="btn btn-sm btn-secondary" hidden>Disconnect</button>
+                </div>
+
+                <details class="setup-guide">
+                    <summary>How to create a free OAuth Client ID (2 min)</summary>
+                    <ol class="setup-steps">
+                        <li>Open <strong>Google Cloud Console</strong> → Enable <strong>Google Drive API</strong>.</li>
+                        <li>Under <strong>OAuth consent screen</strong> (External / Testing), add your Gmail to <strong>Test users</strong>.</li>
+                        <li>Under <strong>Credentials → Create OAuth Client ID → Web application</strong>, add this exact Redirect URI:</li>
+                    </ol>
+                    <div class="redirect-copy-row">
+                        <input type="text" id="redirectUriInput" class="filter-input settings-input" readonly>
+                        <button id="copyRedirectUriBtn" class="btn btn-sm btn-secondary">Copy</button>
+                    </div>
+                </details>
+
+                <div class="settings-grid-2">
+                    <div class="form-row">
+                        <label class="form-label" for="settingDriveChunkSize">Upload Chunk Size</label>
+                        <select id="settingDriveChunkSize" class="filter-input settings-input">
+                            <option value="4">4 MB</option>
+                            <option value="8">8 MB (Recommended)</option>
+                            <option value="16">16 MB</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="settingDriveConcurrency">Parallel Drive Uploads</label>
+                        <select id="settingDriveConcurrency" class="filter-input settings-input">
+                            <option value="1">1</option>
+                            <option value="2">2 (Recommended)</option>
+                            <option value="3">3</option>
+                        </select>
+                    </div>
+                </div>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="settingDriveSkipExisting">
+                    <span>Skip files that already exist in the target Drive folder</span>
+                </label>
+            </div>
+
+            <!-- General Folder & Local Download Settings -->
+            <div class="settings-card">
+                <div class="settings-card-title">Folders &amp; Local Downloads</div>
+                <div class="settings-grid-2">
+                    <div class="form-row">
+                        <label class="form-label" for="settingRootFolder">Root Folder Name</label>
+                        <input type="text" id="settingRootFolder" class="filter-input settings-input" placeholder="ArchiveDownloader">
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="settingLocalConcurrency">Local Parallel Downloads</label>
+                        <select id="settingLocalConcurrency" class="filter-input settings-input">
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="5">5 (Default)</option>
+                            <option value="8">8</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label class="form-label" for="settingFolderMode">Folder Organization (Per Archive Link)</label>
+                    <select id="settingFolderMode" class="filter-input settings-input">
+                        <option value="per_link">📁 Separate folder per Archive link (Recommended)</option>
+                        <option value="series_only">📚 Separate folder only for multi-book / series links</option>
+                        <option value="flat">🗂️ Flat (All files in one collection folder)</option>
+                    </select>
+                </div>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="settingUseSubfolders">
+                    <span>Group under collection subfolder (<code>/{Root}/{Collection}/</code>)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="settings-footer-actions">
+            <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+        </div>
+    </main>
+
+    <!-- Batch TXT Import Overlay -->
+    <main id="txtImportView" class="view-overlay settings-overlay" hidden>
+        <div class="view-header">
+            <h2>📄 Import TXT / Batch Folder</h2>
+            <button id="closeTxtImportBtn" class="btn btn-sm btn-outline">Back</button>
+        </div>
+
+        <div class="settings-scroll custom-scrollbar">
+            <div id="txtDropZone" class="settings-card txt-drop-zone">
+                <div class="txt-drop-title">Drop .txt files / folder here, or choose below</div>
+                <p class="settings-hint">Supports any website links (PDF, EPUB, MP4, MP3, ZIP, etc.). Works with Download (Local), Google Colab, rclone, and Direct Drive.</p>
+                <div class="txt-drop-actions">
+                    <button id="txtPickFilesBtn" class="btn btn-primary">📄 Select .txt File(s)</button>
+                    <button id="txtPickFolderBtn" class="btn btn-secondary">📂 Select Folder (Batch)</button>
+                </div>
+                <input type="file" id="txtFilesInput" multiple accept=".txt,.lst,.csv,text/plain" hidden>
+                <input type="file" id="txtFolderInput" webkitdirectory directory multiple hidden>
+            </div>
+
+            <div class="settings-card">
+                <div class="form-row">
+                    <label class="form-label" for="txtBatchNameInput">Target Collection Folder</label>
+                    <input type="text" id="txtBatchNameInput" class="filter-input settings-input" placeholder="Auto-detected from folder name (e.g. Gazete Toplu Link)">
+                </div>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="txtPerFileFolderCb" checked>
+                    <span>Create a separate subfolder per <code>.txt</code> file</span>
+                </label>
+                <label class="checkbox-row">
+                    <input type="checkbox" id="txtSkipWebPagesCb" checked>
+                    <span>Skip web page links (<code>.php</code> / <code>.html</code>), keep downloadable files</span>
+                </label>
+            </div>
+
+            <div id="txtImportPreviewCard" class="settings-card" hidden>
+                <div id="txtImportSummaryTitle" class="settings-card-title"></div>
+                <div id="txtImportSummaryMeta" class="settings-hint"></div>
+                <div id="txtImportSampleList" class="txt-sample-list custom-scrollbar"></div>
+            </div>
+        </div>
+
+        <div class="settings-footer-actions">
+            <button id="confirmTxtImportBtn" class="btn btn-primary" disabled>Load Links →</button>
+        </div>
+    </main>
+
+    <!-- Error/Notice View -->
+    <div id="badUrl" class="notice-overlay" hidden>
+        <div class="notice-card">
+            <div class="notice-icon">ℹ️</div>
+            <h3>Collection Required</h3>
+            <p>Navigate to an Archive.org page or import your own <code>.txt</code> link lists.</p>
+            <div class="notice-actions">
+                <button id="noticeImportTxtBtn" class="btn btn-primary">📄 Import TXT</button>
+                <a href="https://archive.org/details/ares_magazine" id="aresExampleLink" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Try Example</a>
+                <button id="viewBackgroundScansBtn" class="btn btn-secondary" hidden>View Active Scans</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Drive Quick Action Popover -->
+    <div id="driveActionMenu" class="drive-action-menu" hidden>
+        <button id="menuDriveDirectBtn" class="drive-menu-item">
+            <span>☁️ Direct Stream to Drive</span>
+            <small>Uses browser RAM, no disk</small>
+        </button>
+        <button id="menuDriveColabBtn" class="drive-menu-item">
+            <span>📓 Export Google Colab (.ipynb)</span>
+            <small>Cloud-to-cloud via Google servers</small>
+        </button>
+        <button id="menuDriveRcloneBtn" class="drive-menu-item">
+            <span>⚡ Export rclone (.sh — Linux/macOS)</span>
+            <small>Daemon rcd + per-link folders, no disk</small>
+        </button>
+        <button id="menuDriveRclonePs1Btn" class="drive-menu-item">
+            <span>🪟 Export rclone (.ps1 — Windows)</span>
+            <small>PowerShell rcd daemon, no Git Bash needed</small>
+        </button>
+        <div class="drive-menu-divider"></div>
+        <button id="menuDriveSettingsBtn" class="drive-menu-item">
+            <span>⚙️ Drive &amp; Transfer Settings</span>
+        </button>
+    </div>
+
+    <!-- Colab Quick-Open Notice Bar -->
+    <div id="colabHintBar" class="colab-hint-bar" hidden>
+        <span>📓 Notebook downloaded! Upload/open it in Google Colab and click <strong>Run all</strong>.</span>
+        <div class="colab-hint-actions">
+            <a href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">Open Colab ↗</a>
+            <button id="closeColabHintBtn" class="icon-btn" title="Dismiss">✕</button>
+        </div>
+    </div>
+
+    <!-- Footer Actions -->
+    <footer class="app-footer">
+        <div class="footer-main-row">
+            <div id="selectionInfo" class="selection-info">0 selected</div>
+            <div class="footer-buttons">
+                <button id="createTxtBtn" class="btn btn-secondary">
+                    <span>Export TXT</span>
+                </button>
+                <button id="startDownload" class="btn btn-primary" disabled>
+                    <span>Download</span>
+                </button>
+                <div class="drive-split-group">
+                    <button id="startDriveActionBtn" class="btn btn-drive" disabled title="Send selected files to Google Drive">
+                        <span>☁️ Drive</span>
+                    </button>
+                    <button id="driveMenuToggleBtn" class="btn btn-drive-caret" title="Choose Google Drive method">▾</button>
+                </div>
+            </div>
+        </div>
+        <div class="social-links">
+            <a href="https://github.com/AllLiveSupport" target="_blank" rel="noopener noreferrer" title="GitHub" class="social-link">
+                <svg height="16" width="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path
+                        d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z">
+                    </path>
+                </svg>
+            </a>
+            <a href="https://buymeacoffee.com/alllivesupport" target="_blank" rel="noopener noreferrer" title="Buy Me A Coffee" class="social-link social-coffee">
+                <svg height="16" width="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M20.216 6.415l-.132-.666c-.119-.596-.388-1.163-.78-1.645-.39-.48-.885-.85-1.436-1.073l-1.637-.665c-.687-.278-1.41-.336-2.126-.17l-1.077.25c-.244.057-.46.196-.61.396-.15.2-.214.453-.18.707l.21 1.58c-4.406.878-7.557 4.77-7.557 9.29 0 5.232 4.093 9.473 9.142 9.473 5.05 0 9.143-4.24 9.143-9.472 0-.48-.04-.96-.11-1.43l3.39-1.376c.48-.195.842-.553 1.012-1 .17-.446.16-.94-.027-1.385l-.65-1.55c-.21-.5-.595-.9-1.078-1.127-.482-.228-1.02-.244-1.513-.046l-3.327 1.348zM5.99 14.128c0-4.04 3.037-7.393 6.942-7.854l.09.68c.036.27.09.535.158.794l.445 1.706c.15.58.468 1.1.916 1.51.45.41.996.69 1.59.814l.87.18c-.28 1.226-1.29 1.838-2.6 1.88-.22.01-.42.12-.55.32-.132.19-.158.43-.07.65.517 1.285 1.765 2.126 3.15 2.126h.02c.045 0 .09-.002.135-.006.223-.02.44.056.59.21.15.153.22.373.19.593-.153 1.096-.64 2.105-1.39 2.91C12.9 20.36 9.92 18.59 7.91 15.6c-.63-.94-.96-1.74-1.92-1.472z">
+                    </path>
+                </svg>
+            </a>
+        </div>
+    </footer>
+
+</body>
+
+</html>

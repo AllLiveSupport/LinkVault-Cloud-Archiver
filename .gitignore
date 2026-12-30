@@ -1,0 +1,9 @@
+# System files
+Thumbs.db
+.DS_Store
+
+# Temporary scripts
+resize_icons.py
+*.tmp
+original_repo/
+*.zip

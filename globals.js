@@ -48,7 +48,7 @@ const DEFAULT_SETTINGS = {
 	cloudExportFormat: 'colab',     // 'colab' (.ipynb) | 'rclone' (.sh) | 'rclone_ps1' (.ps1)
 	cloudSpeed: 'safe',             // 'safe' (4 workers) | 'fast' (6 workers)
 	googleClientId: '',
-	driveRootFolder: 'ArchiveDownloader',
+	driveRootFolder: 'LinkVault',
 	driveChunkSizeMB: 8,            // 4, 8, or 16 MB (multiples of 256 KiB)
 	driveConcurrency: 2,            // 1..3 parallel uploads
 	driveSkipExisting: true,

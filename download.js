@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				if (chrome.runtime.lastError) return;
 				const urls = (response && Array.isArray(response.urls)) ? response.urls : [];
 				if (urls.length > 0) {
-					createDownloadLink(urls.join('\r\n'), 'archive_failed_downloads.txt');
+					createDownloadLink(urls.join('\r\n'), 'linkvault_failed_downloads.txt');
 					showToast(`Exported ${urls.length} failed URLs.`);
 				} else {
 					showToast('No failed items found to export.');

@@ -15,7 +15,7 @@ let cachedSettings = typeof DEFAULT_SETTINGS !== 'undefined' ? { ...DEFAULT_SETT
 	driveMode: 'api',
 	cloudExportFormat: 'colab',
 	googleClientId: '',
-	driveRootFolder: 'ArchiveDownloader',
+	driveRootFolder: 'LinkVault',
 	driveChunkSizeMB: 8,
 	driveConcurrency: 2,
 	driveSkipExisting: true,
@@ -3030,7 +3030,7 @@ function _checkDownloads(scanKey) {
 					workingCnt++;
 
 					const drivePathSegments = [
-						cachedSettings.driveRootFolder || 'ArchiveDownloader',
+						cachedSettings.driveRootFolder || 'LinkVault',
 						...(cachedSettings.useSubfolders !== false ? [folderName] : []),
 						...(item.itemFolder ? [item.itemFolder] : [])
 					];
@@ -3073,7 +3073,7 @@ function _checkDownloads(scanKey) {
 					workingCnt++;
 
 					const safeFileName = item.safeFileName || sanitizeFilenamePreserveExt(item.filename || item.url.split('/').pop() || 'file');
-					const rootFolder = sanitizeSegment(cachedSettings.driveRootFolder || 'ArchiveDownloader', 'ArchiveDownloader');
+					const rootFolder = sanitizeSegment(cachedSettings.driveRootFolder || 'LinkVault', 'LinkVault');
 					const localSegments = [
 						rootFolder,
 						...(cachedSettings.useSubfolders !== false ? [folderName] : []),

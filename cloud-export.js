@@ -177,8 +177,8 @@ function getProfileFromSettings(settings = {}) {
  * - Checks destination file directly (0s startup, instant reconnect skip).
  * - HTTP Range (.part) resume on socket drop + clean 429 retry passes (zero lost files).
  */
-async function buildColabNotebook(entries, collectionName, rootFolder = 'ArchiveDownloader', settings = {}) {
-	const safeRoot = sanitizeCloudFolder(rootFolder, 'ArchiveDownloader');
+async function buildColabNotebook(entries, collectionName, rootFolder = 'LinkVault', settings = {}) {
+	const safeRoot = sanitizeCloudFolder(rootFolder, 'LinkVault');
 	const safeCol = sanitizeCloudFolder(collectionName, 'downloads');
 	const useSubfolders = settings.useSubfolders !== false;
 	const folderMode = settings.folderMode || 'per_link';
@@ -267,7 +267,7 @@ async function buildColabNotebook(entries, collectionName, rootFolder = 'Archive
 		`    s = getattr(tls, 's', None)\n`,
 		`    if s is None:\n`,
 		`        s = requests.Session()\n`,
-		`        s.headers.update({'User-Agent': 'ArchiveDownloader/2.0'})\n`,
+		`        s.headers.update({'User-Agent': 'LinkVault/2.0'})\n`,
 		`        tls.s = s\n`,
 		`    return s\n\n`,
 		`def ensure_dir(dest):\n`,
@@ -340,7 +340,7 @@ async function buildColabNotebook(entries, collectionName, rootFolder = 'Archive
 		`                        for chunk in r.iter_content(chunk_size=2 * 1024 * 1024):\n`,
 		`                            if chunk: f.write(chunk)\n`,
 		`            else:\n`,
-		`                req = urllib.request.Request(url, headers={'User-Agent': 'ArchiveDownloader/2.0', **headers})\n`,
+		`                req = urllib.request.Request(url, headers={'User-Agent': 'LinkVault/2.0', **headers})\n`,
 		`                with urllib.request.urlopen(req, timeout=45) as r:\n`,
 		`                    ct = (r.headers.get('Content-Type') or '').lower()\n`,
 		`                    if ct.startswith('text/html') and not rel_path.lower().endswith(('.html', '.htm', '.xhtml')):\n`,
@@ -434,7 +434,7 @@ async function buildColabNotebook(entries, collectionName, rootFolder = 'Archive
 		nbformat: 4,
 		nbformat_minor: 5,
 		metadata: {
-			colab: { name: `ArchiveDownloader - ${safeCol}`, provenance: [] },
+			colab: { name: `LinkVault - ${safeCol}`, provenance: [] },
 			kernelspec: { name: 'python3', display_name: 'Python 3' },
 			language_info: { name: 'python' }
 		},
@@ -442,7 +442,7 @@ async function buildColabNotebook(entries, collectionName, rootFolder = 'Archive
 			{
 				cell_type: 'markdown',
 				metadata: {},
-				source: [`# ☁️ Archive.org → Google Drive (${itemsPayload.length} files • ${totalGbLabel})\nClick **Run all** below.\n`]
+				source: [`# ☁️ LinkVault → Google Drive (${itemsPayload.length} files • ${totalGbLabel})\nClick **Run all** below.\n`]
 			},
 			{
 				cell_type: 'code',
@@ -465,8 +465,8 @@ function shellEscapeSingle(str) {
  * - Indexes existing Drive files in seconds via `rclone lsf --fast-list`.
  * - Streams directly via `rclone rcd` with 45s timeouts and auto 429 retries.
  */
-async function buildRcloneScript(entries, collectionName, rootFolder = 'ArchiveDownloader', rcloneRemote = 'gdrive', settings = {}) {
-	const safeRoot = sanitizeCloudFolder(rootFolder, 'ArchiveDownloader');
+async function buildRcloneScript(entries, collectionName, rootFolder = 'LinkVault', rcloneRemote = 'gdrive', settings = {}) {
+	const safeRoot = sanitizeCloudFolder(rootFolder, 'LinkVault');
 	const safeCol = sanitizeCloudFolder(collectionName, 'downloads');
 	const rawRemote = String(rcloneRemote || 'gdrive').replace(/[:/\s]/g, '') || 'gdrive';
 	const useSubfolders = settings.useSubfolders !== false;
@@ -654,7 +654,7 @@ async function buildRcloneScript(entries, collectionName, rootFolder = 'ArchiveD
 		'        batch = retry_q',
 		'',
 		'    if failed_urls:',
-		'        open("archive_rclone_failed.txt", "w", encoding="utf-8").write("\\n".join(failed_urls) + "\\n")',
+		'        open("linkvault_rclone_failed.txt", "w", encoding="utf-8").write("\\n".join(failed_urls) + "\\n")',
 		'    print(f"Finished! Uploaded: {stats[\'ok\']} | Skipped: {skipped} | Failed: {stats[\'failed\']}")',
 		'finally:',
 		'    try: rc_call("core/quit")',
@@ -675,8 +675,8 @@ function psEscapeSingle(str) {
  * - Auto-downloads rclone.exe without Admin & guides 1-step Drive link if missing.
  * - Indexes existing Drive files via `rclone lsf --fast-list`, runs `rcd` with 45s timeouts + retry passes.
  */
-async function buildRclonePowerShellScript(entries, collectionName, rootFolder = 'ArchiveDownloader', rcloneRemote = 'gdrive', settings = {}) {
-	const safeRoot = sanitizeCloudFolder(rootFolder, 'ArchiveDownloader');
+async function buildRclonePowerShellScript(entries, collectionName, rootFolder = 'LinkVault', rcloneRemote = 'gdrive', settings = {}) {
+	const safeRoot = sanitizeCloudFolder(rootFolder, 'LinkVault');
 	const safeCol = sanitizeCloudFolder(collectionName, 'downloads');
 	const rawRemote = String(rcloneRemote || 'gdrive').replace(/[:/\s]/g, '') || 'gdrive';
 	const useSubfolders = settings.useSubfolders !== false;
@@ -689,7 +689,7 @@ async function buildRclonePowerShellScript(entries, collectionName, rootFolder =
 	const b64Chunks = wrapLines(encoded.b64, 120).map(l => l.trimEnd()).join('\r\n');
 
 	return [
-		'# Archive.org -> Google Drive via rclone (Windows PowerShell)',
+		'# LinkVault -> Google Drive via rclone (Windows PowerShell)',
 		'$ErrorActionPreference = "Stop"',
 		'[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12',
 		'[System.Console]::OutputEncoding = [System.Text.Encoding]::UTF8',
@@ -807,7 +807,7 @@ async function buildRclonePowerShellScript(entries, collectionName, rootFolder =
 		'    }',
 		'    $CurrentBatch = $NextRetry',
 		'  }',
-		'  if ($FailedUrls.Count -gt 0) { $FailedUrls | Out-File -FilePath "archive_rclone_failed.txt" -Encoding UTF8 }',
+		'  if ($FailedUrls.Count -gt 0) { $FailedUrls | Out-File -FilePath "linkvault_rclone_failed.txt" -Encoding UTF8 }',
 		'  Write-Host "Finished! Uploaded: $Ok | Skipped: $Skipped | Failed: $Failed"',
 		'} finally {',
 		'  try { Invoke-Rc "core/quit" @{} | Out-Null } catch {}',

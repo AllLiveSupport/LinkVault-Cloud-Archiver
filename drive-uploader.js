@@ -199,7 +199,7 @@ async function findOrCreateDriveFolder(token, folderName, parentId = 'root') {
 async function ensureDriveTargetFolder(token, pathSegments) {
 	const segments = Array.isArray(pathSegments)
 		? pathSegments.filter(Boolean)
-		: [pathSegments || 'ArchiveDownloader'];
+		: [pathSegments || 'LinkVault'];
 	let parentId = 'root';
 	for (let i = 0; i < segments.length; i++) {
 		parentId = await findOrCreateDriveFolder(token, segments[i], parentId);
@@ -358,7 +358,7 @@ async function streamArchiveFileToDrive(item, settings, pathSegments, onProgress
 	const CHUNK_BYTES = chunkMb * 1024 * 1024;
 	const targetSegments = Array.isArray(pathSegments)
 		? pathSegments
-		: [settings.driveRootFolder || 'ArchiveDownloader', ...(pathSegments ? [pathSegments] : [])];
+		: [settings.driveRootFolder || 'LinkVault', ...(pathSegments ? [pathSegments] : [])];
 
 	try {
 		let token = await ensureValidDriveToken(settings.googleClientId, false);

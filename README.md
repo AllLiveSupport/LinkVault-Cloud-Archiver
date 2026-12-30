@@ -1,174 +1,117 @@
 <div align="center">
-  
-# 📚 Archive Downloader Extension `v1.0.3`
 
-### 🚀 The Ultimate High-Performance Tool to Download Books, Videos, Audio & Collections from Archive.org
+# ☁️ LinkVault Cloud Archiver `v2.0.0`
+
+### High-Speed Browser Extension to Scan 60,000+ Archive.org & Bulk TXT Links — Save Locally or Mirror Straight to Google Drive
 
 <br/>
 
-[![GitHub stars](https://img.shields.io/github/stars/AllLiveSupport/Archive-Downloader-Extension?style=for-the-badge&logo=github&color=orange)](https://github.com/AllLiveSupport/Archive-Downloader-Extension/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/AllLiveSupport/LinkVault-Cloud-Archiver?style=for-the-badge&logo=github&color=orange)](https://github.com/AllLiveSupport/LinkVault-Cloud-Archiver/stargazers)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](LICENSE)
-[![Firefox Add-on](https://img.shields.io/badge/Firefox-Compatible-FF7139?style=for-the-badge&logo=firefox-browser&logoColor=white)](https://addons.mozilla.org)
-
+[![Manifest V3](https://img.shields.io/badge/Manifest-V3-3b82f6?style=for-the-badge&logo=googlechrome&logoColor=white)](manifest.json)
+[![Firefox Compatible](https://img.shields.io/badge/Firefox-140+-FF7139?style=for-the-badge&logo=firefox-browser&logoColor=white)](manifest.json)
 
 <br/>
 
-<img src="https://img.shields.io/badge/Firefox-Supported-success?style=flat-square&logo=firefoxbrowser&logoColor=white"/>
 <img src="https://img.shields.io/badge/Chrome-Supported-success?style=flat-square&logo=googlechrome&logoColor=white"/>
+<img src="https://img.shields.io/badge/Firefox-Supported-success?style=flat-square&logo=firefoxbrowser&logoColor=white"/>
 <img src="https://img.shields.io/badge/Edge-Supported-success?style=flat-square&logo=microsoftedge&logoColor=white"/>
 <img src="https://img.shields.io/badge/Brave-Supported-success?style=flat-square&logo=brave&logoColor=white"/>
-<img src="https://img.shields.io/badge/Opera-Supported-success?style=flat-square&logo=opera&logoColor=white"/>
+<img src="https://img.shields.io/badge/Google_Colab-Notebook-F9AB00?style=flat-square&logo=googlecolab&logoColor=white"/>
+<img src="https://img.shields.io/badge/rclone-Linux%20%7C%20macOS%20%7C%20Win-3b82f6?style=flat-square"/>
 
 ---
 
-**✨ Universal Solr Facet Engine • 📁 Subfolder Organization • 🔎 Instant Filter • ⚖️ Live Size Calculator • ⏸️ Pause/Resume/Cancel • 🌓 Dark/Light Themes**
+**⚡ Persistent Background Scans • 📄 Batch TXT & Folder Importer (Any Site) • 📓 Google Colab `.ipynb` • 🚀 `rclone` `.sh` / `.ps1` • ☁️ Direct OAuth Drive Stream**
 
 </div>
-
-<br/>
 
 ---
 
 ## 📖 Overview
 
-**Archive Downloader Extension** is a next-generation, powerhouse browser extension specifically engineered for **Archive.org** users, researchers, archivists, and collectors.
+**LinkVault Cloud Archiver** is a Manifest V3 browser extension built for archiving huge collections from **Archive.org** *and* arbitrary **external websites** (via single/batch `.txt` URL lists or entire folders of `.txt` files) without freezing your browser or filling your local hard drive.
 
-Whether you are downloading a single book, a multi-volume box set, a discography album, a video collection, or searching across millions of items with complex sidebar filters, **Archive Downloader** delivers 100% accurate results with unmatched speed, resilience, and convenience.
-
----
-
-## 🌟 Key Features
-
-### 🎯 Universal Search & Multi-Facet Engine
-- **Full Sidebar Facet Support:** Accurately processes complex sidebar combinations (`mediatype`, `creator`, `subject`, `year`, `collection`, `language`).
-- **Same-Field OR Grouping:** Combines multi-select items within the same category (e.g. `Texts` + `Movies`) seamlessly without dropping results.
-- **Cross-Language ISO Support:** Understands multilingual queries including Turkish, Japanese, Arabic, Russian, and ancient languages.
-- **Single Items & Multi-Track Albums:** Automatically binds audio tracks, video derivatives, artwork, and torrents into unified entries or clean individual tracks.
-
-### 🔎 Instant Search & Smart Selection
-- **Live Search Filter:** Type any keyword (e.g., `"1996"`, `"Duke Nukem"`, `"Vol.1"`) to instantly filter displayed items in real-time.
-- **Filtered Selection:** "Select All" dynamically selects only currently visible filtered items when search is active.
-- **Direct Checkbox Selection:** Freely pick any file manually without needing to select a category first!
-
-### ⚖️ Total Download Size Calculator
-- **Real-Time Size Calculation:** Instantly calculates the cumulative disk space required for all selected files (e.g. `211 selected • 1.45 GB`).
-- **Dynamic Button:** The download button displays the total count and byte size before you click download.
-
-### 📁 Automatic Subfolder Organization
-- **Clean File Hierarchy:** Automatically saves downloaded files into dedicated subfolders based on collection names:
-  `Downloads/ArchiveDownloader/{Collection_Name}/{File_Name}`
-- **OS Path Sanitization:** Eliminates invalid file system characters (`:`, `*`, `?`, `"`, `<`, `>`, `|`) for 100% safe file saving.
-
-### 🛡️ Resilient Download Manager & Controls
-- **⏸️ Pause All & ▶️ Resume All:** Pause downloads at any time and resume them effortlessly.
-- **✕ Cancel All:** Abort running queues cleanly with a single click.
-- **🔄 Smart Retry System:** Re-queue failed or interrupted downloads automatically.
-- **📝 Export URLs (TXT):** Export all selected links or only failed links to `.txt` for external download managers (IDM, aria2, JDownloader).
-- **🛡️ Rate-Limit (HTTP 429) & Network Backoff:** 4-tier exponential retry handles temporary Archive.org server overload without missing a single item.
-
-### 🎨 Modern UI & Dark Mode
-- **Sleek Glassmorphic Design:** Polished interface with crisp typography and intuitive navigation.
-- **🌓 Dark / Light Theme Toggle:** Switch effortlessly between light and eye-friendly dark mode. Theme preference is automatically remembered.
+```mermaid
+flowchart LR
+    A["Archive.org Collections / @Users / Search"] --> C["LinkVault Background Engine (IndexedDB + 150ms Batching)"]
+    B["Any Website: .txt / .lst / .csv or Whole Folder"] --> C
+    C --> D["Virtual Scrolling UI (60,000+ links, 0 lag)"]
+    D --> E["Local Browser Download (Subfolders & Collision Safe)"]
+    D --> F["Google Colab (.ipynb) — Cloud-to-Cloud"]
+    D --> G["rclone Daemon (.sh / .ps1) — Fast-List Sync"]
+    D --> H["Direct Drive Browser Stream (OAuth2 Resumable)"]
+```
 
 ---
 
-## 📸 Visual Tour
+## 🌟 What Makes v2.0 Different?
 
-<div align="center">
+### 1. 📄 Universal TXT & Batch Folder Importer (Works on Any Site)
+Click **`📄 TXT`** in the header (or **`📄 Import TXT`** when off-site) to open the Full-Tab batch importer:
+- **Multi-File, Drag & Drop, or Whole Folder (`webkitdirectory`):** Drop dozens of `.txt` files or select one parent folder at once.
+- **Automatic Per-TXT Subfolder Tree:** Each `.txt` file gets its own subfolder under your chosen target collection:
+  `LinkVault/{Target_Collection}/{TXT_Filename}/{File}`
+- **Any Format & Extensionless URLs:** Supports `.pdf`, `.epub`, `.mp4`, `.mp3`, `.flac`, `.zip`, `.rar`, `.7z`, `.iso`, `.jpg`, `.png`, and extensionless links (`/download?id=...`).
+- **Smart Web-Page Filter & Collision Protection:** Skips `.php`/`.html` wrapper links when enabled and disambiguates duplicate filenames inside the same folder (`file (2).pdf`, `file (3).pdf`) so nothing is overwritten.
+- **Tab Formats:** Supports plain 1-URL-per-line files or `URL<TAB>CustomFilename`, ignoring `#` / `//` comments.
 
-| **🔍 Instant Search & Selection Dashboard** | **⬇️ Download Manager & Control Center** |
-|:---:|:---:|
-| <img src="docs/images/PAGE1.PNG" width="420" alt="Search and Filter View"> | <img src="docs/images/PAGE2.PNG" width="420" alt="Download Progress View"> |
-| *Smart categories, live search, and total size counter* | *Live progress tracking, pause/resume, retry, and export tools* |
+### 2. ☁️ 3 Google Drive Backup Modes (Zero Local Disk Required)
 
-</div>
+| Method | Best For | Key Capabilities |
+| :--- | :--- | :--- |
+| **📓 Google Colab (`.ipynb`)** | Free cloud-to-cloud transfers straight to Drive | Self-contained compressed payload, `/tmp` staging + 2MB FUSE writes, `HTTP 206` Range resume, `_ade_last.txt` checkpoint resume, 5-pass `429 Retry-After` backoff, HTML error-page guard, and dynamic `Content-Disposition`/`Content-Type` extension resolution |
+| **⚡ `rclone` (`.sh` & `.ps1`)** | Linux / macOS / VPS / Windows PowerShell automation | Auto-installs `rclone` if missing, uses `--fast-list` (`rclone lsf`) to skip already-uploaded files in seconds, and streams via `rclone rcd` (`operations/copyurl`) with multi-pass retries and per-link subfolders |
+| **☁️ Direct Drive Browser Stream** | Sites needing your browser cookies / direct upload | Streams directly from browser memory to Google Drive using OAuth2 (`chrome.identity`) resumable uploads (`4 / 8 / 16 MB` chunks) with optional runtime host permissions |
 
-<br/>
+### 3. 🧠 Zero-Freeze Archive.org & Multi-Tab Scanner
+- **URL-Normalized Persistent Scans:** Scrolling pagination (`?page=2`, `?page=12`) or switching browser tabs never resets or cancels active scans; switch between concurrent scans anytime via **`Scans (N)`**.
+- **Built for 30,000 – 65,000+ Links:** `IndexedDB` chunked persistence, Service Worker keepalive watchdog (`chrome.alarms`), O(1) extension/category tallies, `150ms` batched IPC updates, and DOM Virtual Scrolling.
+- **Full Archive.org Facet Support:** Works across collections, `@user` profiles (uploads & `?tab=favorites`), complex Solr search filters (`and[]`, exclusions, date ranges), and single items, with Shadow DOM `@user` detection and Full-Tab mode (`⛶`).
+
+### 4. ⬇️ Resilient Local Downloader & Queue Tools
+- Configurable parallel downloads, **`Downloads/LinkVault/{Collection}/{ItemFolder}/{File}`** hierarchy (`Per Link Folder`, `Series Only`, or `Flat`), Pause All / Resume All / Cancel All, Retry Failed, and **Export TXT** / **Export Errors (TXT)**.
 
 ---
 
-## 🛠️ Installation Guide
+## 🛠️ Installation
 
-### 🦊 Firefox (Recommended & AMO Compatible)
-1. **Download the Extension:**
-   - Clone or download this repository:
+### Chrome / Brave / Edge / Opera
+1. Clone or download this repository:
    ```bash
-   git clone https://github.com/AllLiveSupport/Archive-Downloader-Extension.git
+   git clone https://github.com/AllLiveSupport/LinkVault-Cloud-Archiver.git
    ```
-2. **Open Firefox Debugging:**
-   - Open Firefox and go to `about:debugging#/runtime/this-firefox`
-3. **Load Temporary Add-on:**
-   - Click **"Load Temporary Add-on..."**
-   - Select the `manifest.json` file inside the downloaded extension folder.
-4. **Pin to Toolbar:**
-   - Pin **Archive Downloader** to your toolbar and start archiving!
+2. Open **`chrome://extensions`** (or `edge://extensions`, `brave://extensions`).
+3. Enable **Developer mode** in the top-right corner.
+4. Click **Load unpacked** and select the cloned `LinkVault-Cloud-Archiver` folder.
+
+### Firefox (`140+`)
+1. Open **`about:debugging#/runtime/this-firefox`**.
+2. Click **Load Temporary Add-on...** and select [`manifest.json`](manifest.json).
 
 ---
 
-### 🌐 Chrome / Brave / Edge / Opera
-1. **Open Extension Settings:**
-   - **Chrome:** `chrome://extensions`
-   - **Edge:** `edge://extensions`
-   - **Brave:** `brave://extensions`
-2. **Enable Developer Mode:**
-   - Toggle the switch in the top-right corner to **ON**.
-3. **Load Unpacked:**
-   - Click **"Load unpacked"** and select the extension folder.
+## 🚀 Quick Start
 
----
-
-## 🚀 How to Use
-
-1. **Visit Archive.org:** Navigate to any collection, search page, user profile, or single item page (e.g. `https://archive.org/details/ephemera` or `https://archive.org/search?query=history`).
-2. **Open Archive Downloader:** Click the extension icon in your browser toolbar. It will automatically scan and list all available items.
-3. **Filter & Select:**
-   - Click a **Smart Category** (📚 Books, 🎬 Videos, 🎵 Audio, 📦 Archives, etc.) or specific format (.pdf, .mp4, .zip).
-   - Or simply use the search box and manually check the boxes you want!
-4. **Download:** Click the **Download** button. Files will be organized into your `ArchiveDownloader/` folder.
-
----
-
-## ❓ FAQ
-
-<details>
-<summary><b>Can I download without choosing a category?</b></summary>
-Yes! You can directly check individual boxes for any file you want and hit Download. The extension will automatically pick the best quality format for each item.
-</details>
-
-<details>
-<summary><b>Where are my files saved?</b></summary>
-Files are neatly organized in your browser's default Downloads folder under <code>ArchiveDownloader/{Collection_Name}/</code>.
-</details>
-
-<details>
-<summary><b>Does this work on large collections with 1000+ items?</b></summary>
-Yes! The extension uses high-capacity pagination and rate-limit backoff to scan thousands of items safely.
-</details>
+- **From Archive.org:** Open any collection, search query, `@user` profile, or item page and click the **LinkVault** icon. Pick a category/format (or search & select files), then choose **Download**, **Export TXT**, or **☁️ Drive ▾**.
+- **From External Sites / Batch `.txt` Lists:** Click **`📄 TXT`** in the top bar (works on any tab), drop your `.txt` files or select an entire folder of `.txt` lists, review the preview count, click **Load Links →**, and transfer via **Download** or **☁️ Drive ▾**.
 
 ---
 
 ## ⚠️ Disclaimer
 
 > [!CAUTION]
-> **Legal Notice:** This tool is provided for **personal, research, and educational purposes only**.
-> - Respect Copyright: Download only public domain or openly licensed content.
-> - Comply with Archive.org's Terms of Service.
+> **Legal Notice:** Provided for personal archiving, research, and educational use only. Respect copyright laws and comply with the Terms of Service of Archive.org and any source websites.
 
 ---
 
 ## 📜 License
 
-This project is open-source under the **MIT License**. See the [LICENSE](LICENSE) file for details.
-
----
+Open-source under the **MIT License** — see [LICENSE](LICENSE).
 
 <div align="center">
 
-### ❤️ Support the Project
-
-If this tool saved you time or helped you archive history, consider supporting!
-
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/alllivesupport)
-[![GitHub](https://img.shields.io/badge/Follow%20@AllLiveSupport-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/AllLiveSupport)
+[![GitHub](https://img.shields.io/badge/GitHub-@AllLiveSupport-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/AllLiveSupport/LinkVault-Cloud-Archiver)
 
 </div>

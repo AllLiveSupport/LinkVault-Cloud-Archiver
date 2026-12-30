@@ -204,7 +204,7 @@ function getCurrentTab(callback) {
 	});
 }
 
-function createDownloadLink(txt, filename = 'archive_links.txt') {
+function createDownloadLink(txt, filename = 'linkvault_links.txt') {
 	const data = new Blob([txt], { type: 'text/plain' });
 	const blobUrl = window.URL.createObjectURL(data);
 	const a = document.createElement('a');
@@ -1419,7 +1419,7 @@ function populateSettingsForm(settings, driveAuth, redirectUrl) {
 	if (cloudFmtSel) cloudFmtSel.value = s.cloudExportFormat || 'colab';
 	if (cloudSpeedSel) cloudSpeedSel.value = resolved.cloudSpeed;
 	if (rcloneInput) rcloneInput.value = s.rcloneRemote || 'gdrive';
-	if (rootInput) rootInput.value = s.driveRootFolder || 'ArchiveDownloader';
+	if (rootInput) rootInput.value = s.driveRootFolder || 'LinkVault';
 	if (localConcSel) localConcSel.value = String(s.localConcurrency || 5);
 	if (folderModeSel) folderModeSel.value = s.folderMode || 'per_link';
 	if (subCb) subCb.checked = s.useSubfolders !== false;
@@ -1450,7 +1450,7 @@ function readSettingsFromForm() {
 		cloudExportFormat: cloudFmtSel ? cloudFmtSel.value : 'colab',
 		cloudSpeed: cloudSpeedSel ? cloudSpeedSel.value : 'safe',
 		rcloneRemote: (rcloneInput && rcloneInput.value.trim()) || 'gdrive',
-		driveRootFolder: (rootInput && rootInput.value.trim()) || 'ArchiveDownloader',
+		driveRootFolder: (rootInput && rootInput.value.trim()) || 'LinkVault',
 		localConcurrency: localConcSel ? parseInt(localConcSel.value, 10) || 5 : 5,
 		folderMode: folderModeSel ? folderModeSel.value : 'per_link',
 		useSubfolders: subCb ? subCb.checked : true
@@ -1511,7 +1511,7 @@ async function triggerCloudExport(formatOverride = null) {
 
 	const format = formatOverride || UIParams.settings.cloudExportFormat || 'colab';
 	const colName = UIParams.activeCollectionName || 'downloads';
-	const rootFolder = UIParams.settings.driveRootFolder || 'ArchiveDownloader';
+	const rootFolder = UIParams.settings.driveRootFolder || 'LinkVault';
 	const safeCol = sanitizeCloudFolder(colName, 'downloads');
 	const exportSettings = UIParams.folderModeOverride
 		? { ...UIParams.settings, folderMode: UIParams.folderModeOverride }
@@ -1521,18 +1521,18 @@ async function triggerCloudExport(formatOverride = null) {
 		showToast('Building rclone (.sh) script...');
 		const remote = UIParams.settings.rcloneRemote || 'gdrive';
 		const script = await buildRcloneScript(entries, colName, rootFolder, remote, exportSettings);
-		downloadTextArtifact(script, `archive_rclone_${safeCol}.sh`, 'text/x-shellscript');
+		downloadTextArtifact(script, `linkvault_rclone_${safeCol}.sh`, 'text/x-shellscript');
 		showToast(`rclone (.sh) exported (${entries.length} files).`);
 	} else if (format === 'rclone_ps1') {
 		showToast('Building rclone Windows (.ps1) script...');
 		const remote = UIParams.settings.rcloneRemote || 'gdrive';
 		const script = await buildRclonePowerShellScript(entries, colName, rootFolder, remote, exportSettings);
-		downloadTextArtifact(script, `archive_rclone_${safeCol}.ps1`, 'text/plain');
+		downloadTextArtifact(script, `linkvault_rclone_${safeCol}.ps1`, 'text/plain');
 		showToast(`rclone (.ps1) exported (${entries.length} files).`);
 	} else {
 		showToast('Preparing Colab notebook...');
 		const nb = await buildColabNotebook(entries, colName, rootFolder, exportSettings);
-		downloadTextArtifact(nb, `archive_colab_${safeCol}.ipynb`, 'application/x-ipynb+json');
+		downloadTextArtifact(nb, `linkvault_colab_${safeCol}.ipynb`, 'application/x-ipynb+json');
 		const hintBar = document.getElementById('colabHintBar');
 		if (hintBar) hintBar.hidden = false;
 		showToast(`Colab notebook exported (${entries.length} files).`);

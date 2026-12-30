@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Archive Downloader",
-  "description": "This extension helps you to download multiple files from archive.org collections",
-  "version": "1.0.3",
+  "name": "LinkVault Cloud Archiver",
+  "description": "Scan Archive.org & bulk TXT/folder links — download locally or mirror to Google Drive via Colab, rclone, or OAuth stream.",
+  "version": "2.0.0",
   "permissions": [
     "activeTab",
     "downloads",
@@ -30,7 +30,7 @@
       "128": "images/icon128.png"
     },
     "default_popup": "popup.html",
-    "default_title": "Archive Downloader — Scan & download from Archive.org"
+    "default_title": "LinkVault Cloud Archiver — Archive.org & Bulk TXT Downloader"
   },
   "icons": {
     "16": "images/icon16.png",
@@ -47,11 +47,11 @@
       "background.js"
     ]
   },
-  "author": "AllLiveWorkshop",
-  "homepage_url": "https://github.com/AllLiveSupport/Archive-Downloader-Extension",
+  "author": "AllLiveSupport",
+  "homepage_url": "https://github.com/AllLiveSupport/LinkVault-Cloud-Archiver",
   "browser_specific_settings": {
     "gecko": {
-      "id": "{95e6d013-1f16-43f6-932c-29a3a9366e66}",
+      "id": "{a7c4e910-3b28-4f6a-9d12-8e5c4a102b7f}",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
